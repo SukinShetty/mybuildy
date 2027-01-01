@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// forge-loop/check.mjs: the Forge Loop nightly check. Read-only: it never edits, commits, pushes or calls GitHub write APIs.
+// forge-loop/check.mjs: the Forge Loop System nightly check. Read-only: it never edits, commits, pushes or calls GitHub write APIs.
 //
 //   node forge-loop/check.mjs [--out forge-loop/out] [--skip-audit] [--skip-secrets]
 //
@@ -128,7 +128,7 @@ console.log(`[forge-loop] report: ${join(outDir, 'report.json')}`)
 process.exit(exitCodeFor(status))
 
 function toMarkdown(rep) {
-  const lines = [`# Forge Loop check: ${rep.status}`, '', `Commit: \`${rep.commit ?? 'unknown'}\``, '']
+  const lines = [`# Forge Loop System check: ${rep.status}`, '', `Commit: \`${rep.commit ?? 'unknown'}\``, '']
   for (const c of rep.checks) {
     lines.push(`## ${c.name}: ${c.status}`)
     if (c.detail) lines.push('', c.detail)

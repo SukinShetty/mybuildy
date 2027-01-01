@@ -1,4 +1,4 @@
-// forge-loop/check-lib.mjs: pure helpers for the Forge Loop nightly check.
+// forge-loop/check-lib.mjs: pure helpers for the Forge Loop System nightly check.
 // No network, no git, no child processes here, so the tests can drive them directly.
 
 import { createHash } from 'node:crypto'

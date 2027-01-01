@@ -1,6 +1,6 @@
-# Forge Loop
+# Forge Loop System
 
-Forge Loop is the small in-repo harness for Sukin's nightly maintenance loop on MyBuildy. It checks the repo, and any fix it proposes arrives as a draft pull request on a `factory/*` branch with a proof bundle attached. It never merges, tags, releases, deploys, or changes settings.
+The Forge Loop System is the small in-repo harness for Sukin's nightly maintenance loop on MyBuildy. It checks the repo, and any fix it proposes arrives as a draft pull request on a `factory/*` branch with a proof bundle attached. It never merges, tags, releases, deploys, or changes settings.
 
 ## Files
 
@@ -9,6 +9,7 @@ Forge Loop is the small in-repo harness for Sukin's nightly maintenance loop on 
 | `goals.md` | What MyBuildy is for and what the loop protects |
 | `principles.md` | Design principles every role follows |
 | `roles.md` | Roles, what each reads and writes, and its gate |
+| `swarm.md` | Coordinator and swarm rules: slices, branches, verifiers, team size, budget |
 | `decisions.tsv` | Append-only decisions log |
 | `brief-template.md` | Task brief: TASK / OUTPUT / TOOLS / BOUNDARY / DONE WHEN |
 | `proof-bundle.md` | What every fix PR must attach |

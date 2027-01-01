@@ -139,7 +139,7 @@ describe('forge-loop check.mjs end to end (offline)', () => {
       const drift = report.checks.find((c: { name: string }) => c.name === 'drift')
       expect(drift.status).toBe('findings')
       expect(drift.items).toEqual([expect.objectContaining({ path: 'package.json', kind: 'changed' })])
-      expect(readFileSync(join(dir, 'forge-loop/out/report.md'), 'utf8')).toContain('# Forge Loop check: findings')
+      expect(readFileSync(join(dir, 'forge-loop/out/report.md'), 'utf8')).toContain('# Forge Loop System check: findings')
     } finally { rmSync(dir, { recursive: true, force: true }) }
   })
 

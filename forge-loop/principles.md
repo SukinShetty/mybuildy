@@ -10,3 +10,6 @@
 8. **No secrets anywhere.** Not in code, prompts, logs, reports or memory. Reports list file and line only.
 9. **Contracts in files.** Roles are defined by what they read and write, so any model or tool can fill a role.
 10. **Record decisions.** Every accepted risk, baseline change and rejected PR gets a line in `decisions.tsv`.
+11. **One writer per file area.** Parallel work is split into slices that do not share files; each slice has one builder on its own branch.
+12. **Coordinate, don't build.** The coordinator splits and assigns work and never writes code or merges.
+13. **Scale to the task.** Use the smallest team that fits, inside the budget cap; when the cap is hit, stop and report.

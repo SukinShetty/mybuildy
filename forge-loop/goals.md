@@ -5,7 +5,7 @@
 - It ships only licences that allow it (checked by `scripts/check-licences.mjs`).
 - Installed copies update from published GitHub Releases of SukinShetty/mybuildy.
 
-## What Forge Loop protects
+## What the Forge Loop System protects
 
 1. Dependencies stay free of known advisories, or each advisory has a recorded decision.
 2. CI, release and packaging config change only on purpose.
