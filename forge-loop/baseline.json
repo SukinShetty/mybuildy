@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2027-01-01",
+  "recordedFrom": "main 982e9f3",
+  "note": "SHA-256 of CI, release and packaging files. A change is reported as drift until Sukin reviews it and the baseline is updated in a reviewed PR. Update with: node forge-loop/record-baseline.mjs",
+  "files": {
+    ".github/workflows/ci.yml": "09737f018581a35cb4ea7fd0408226a1fa46d044f3fe441b64c4aab09e463809",
+    ".github/workflows/mac-signed-build.yml": "aa8c0349eda99430145ba59ca032069fc68dc40e8d34290ab847542c83646530",
+    ".github/workflows/release.yml": "9487523534afd54202f91070b88f8acfe3f9a6bf1b055e2f46a1bd67d71f4ab8",
+    "electron.vite.config.ts": "bd48574e090e6d8e979d317311e3c0660f49c1cbb0a8005d9d6cfdfd6d6f1426",
+    "package.json": "0e2fd63b44879c1bd9f3cb135fef4f248f962c27f97d8e1abbfb3f1e5f332d99",
+    "package-lock.json": "f29d4ffcbd8ff19465f73b567bfe4265ec2cd255578ad36adcaeb28d3ab63202",
+    "scripts/check-licences.mjs": "a0dfafef390e1af509b38c63087cdb0df542d47b1ead856721fe6bfdc48cba20"
+  }
+}

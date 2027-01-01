@@ -40,3 +40,6 @@ resources/kokoro/
 resources/whisper/
 __pycache__/
 *.pyc
+
+# Forge Loop check output
+forge-loop/out/
