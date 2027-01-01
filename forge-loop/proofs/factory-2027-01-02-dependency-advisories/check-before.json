@@ -1,0 +1,775 @@
+{
+  "tool": "forge-loop/check.mjs",
+  "schema": 1,
+  "commit": "982e9f3281a8fbed465ddd06b3804e40f44f9bed",
+  "status": "findings",
+  "checks": [
+    {
+      "name": "advisories",
+      "status": "findings",
+      "counts": {
+        "info": 0,
+        "low": 0,
+        "moderate": 14,
+        "high": 9,
+        "critical": 2
+      },
+      "items": [
+        {
+          "package": "cross-spawn",
+          "severity": "critical",
+          "direct": false,
+          "range": "7.0.0 - 7.1.0",
+          "advisories": [
+            {
+              "id": "GHSA-ghv9-86vm-4v8m",
+              "title": "cross-spawn: Command injection on Windows when spawning batch files",
+              "url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+              "severity": "critical"
+            },
+            {
+              "id": "GHSA-m6qr-m48x-3xhh",
+              "title": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+              "url": "https://github.com/advisories/GHSA-m6qr-m48x-3xhh",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-w3gc-668g-rf8f",
+              "title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+              "url": "https://github.com/advisories/GHSA-w3gc-668g-rf8f",
+              "severity": "high"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "vite",
+          "severity": "critical",
+          "direct": true,
+          "range": "7.0.0 - 7.3.7",
+          "advisories": [
+            {
+              "id": "GHSA-698v-4r3x-3vcv",
+              "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+              "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-r825-w8mm-5pxw",
+              "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+              "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-587h-7wmj-h5pm",
+              "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+              "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-9jrq-w75r-8gcw",
+              "title": "Vite: Cross origin script execution through Vite custom middleware",
+              "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw",
+              "severity": "low"
+            },
+            {
+              "id": "GHSA-rq7h-c2jc-7f22",
+              "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+              "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-p4f5-76q4-ffq7",
+              "title": "Vite: Network-exposed development server permits remote code execution",
+              "url": "https://github.com/advisories/GHSA-p4f5-76q4-ffq7",
+              "severity": "critical"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "@huggingface/transformers",
+          "severity": "high",
+          "direct": true,
+          "range": "<=4.2.0",
+          "advisories": [],
+          "viaPackages": [
+            "sharp"
+          ],
+          "fixAvailable": "none"
+        },
+        {
+          "package": "body-parser",
+          "severity": "high",
+          "direct": false,
+          "range": "2.0.0 - 2.3.0",
+          "advisories": [
+            {
+              "id": "GHSA-27r3-jxmh-p828",
+              "title": "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body",
+              "url": "https://github.com/advisories/GHSA-27r3-jxmh-p828",
+              "severity": "high"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "js-yaml",
+          "severity": "high",
+          "direct": false,
+          "range": "4.0.0 - 4.3.2",
+          "advisories": [
+            {
+              "id": "GHSA-2xrw-5p2q-h55j",
+              "title": "js-yaml: Uncontrolled Resource Consumption",
+              "url": "https://github.com/advisories/GHSA-2xrw-5p2q-h55j",
+              "severity": "high"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "kokoro-js",
+          "severity": "high",
+          "direct": true,
+          "range": "*",
+          "advisories": [],
+          "viaPackages": [
+            "@huggingface/transformers"
+          ],
+          "fixAvailable": "none"
+        },
+        {
+          "package": "nemp-mcp-server",
+          "severity": "high",
+          "direct": true,
+          "range": "*",
+          "advisories": [],
+          "viaPackages": [
+            "zod"
+          ],
+          "fixAvailable": "none"
+        },
+        {
+          "package": "sharp",
+          "severity": "high",
+          "direct": false,
+          "range": "<=0.35.5-rc.1",
+          "advisories": [
+            {
+              "id": "GHSA-f88m-g3jw-g9cj",
+              "title": "sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591",
+              "url": "https://github.com/advisories/GHSA-f88m-g3jw-g9cj",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-rgj7-g3m4-5g8c",
+              "title": "sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545",
+              "url": "https://github.com/advisories/GHSA-rgj7-g3m4-5g8c",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-wq5f-xc86-pv6w",
+              "title": "sharp : Vulnerability in librsvg dependency CVE-2026-96889",
+              "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w",
+              "severity": "high"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "none"
+        },
+        {
+          "package": "tar",
+          "severity": "high",
+          "direct": false,
+          "range": "<=8.2.0",
+          "advisories": [
+            {
+              "id": "GHSA-25mm-r35j-6hgm",
+              "title": "node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance)",
+              "url": "https://github.com/advisories/GHSA-25mm-r35j-6hgm",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-mhqm-9wj8-w7r4",
+              "title": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)",
+              "url": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-jmj2-9c5q-vw73",
+              "title": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'",
+              "url": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-hqgx-p3r3-2cfg",
+              "title": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
+              "url": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-gvrf-jx37-rjv5",
+              "title": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory",
+              "url": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-6wwr-g865-f46r",
+              "title": "node-tar: Nested symlink target can escape node-tar extraction root",
+              "url": "https://github.com/advisories/GHSA-6wwr-g865-f46r",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-4pf9-5fpx-xmr6",
+              "title": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain",
+              "url": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-3wwj-8j6r-q339",
+              "title": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)",
+              "url": "https://github.com/advisories/GHSA-3wwj-8j6r-q339",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-98v3-7xjr-fg83",
+              "title": "node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical relative of its own path",
+              "url": "https://github.com/advisories/GHSA-98v3-7xjr-fg83",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-wpwg-r92p-fjjh",
+              "title": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes",
+              "url": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-rgjp-p5j7-w36x",
+              "title": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection",
+              "url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-qv2w-fc3h-pm27",
+              "title": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies",
+              "url": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-p96f-8xj2-g85p",
+              "title": "node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling ",
+              "url": "https://github.com/advisories/GHSA-p96f-8xj2-g85p",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-mpg7-vg3p-wc3m",
+              "title": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite → npm postinstall RCE on Windows)",
+              "url": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-ffhw-4r4q-5cwv",
+              "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
+              "url": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-7c32-79xj-j3jp",
+              "title": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
+              "url": "https://github.com/advisories/GHSA-7c32-79xj-j3jp",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-72fp-85cc-g945",
+              "title": "node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when the Node runtime lacks native zstd",
+              "url": "https://github.com/advisories/GHSA-72fp-85cc-g945",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-ph3c-p786-j4rp",
+              "title": "node-tar: Non-finite PAX size (Infinity) bypasses validation, causing extraction entry loss and an uncaught exception when re-packing",
+              "url": "https://github.com/advisories/GHSA-ph3c-p786-j4rp",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-xm6h-2993-3ch9",
+              "title": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth — uncatchable OOM process kill",
+              "url": "https://github.com/advisories/GHSA-xm6h-2993-3ch9",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-9hmx-4f52-v64x",
+              "title": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
+              "url": "https://github.com/advisories/GHSA-9hmx-4f52-v64x",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-5qxq-cgm8-6j7r",
+              "title": "node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS",
+              "url": "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-343g-5v7x-x325",
+              "title": "node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS",
+              "url": "https://github.com/advisories/GHSA-343g-5v7x-x325",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-9239-v992-p74f",
+              "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+              "url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-hjrx-998g-jwmr",
+              "title": "node-tar does not consume GNU oldgnu sparse (typeflag 'S') continuation blocks, causing an entry-framing differential",
+              "url": "https://github.com/advisories/GHSA-hjrx-998g-jwmr",
+              "severity": "low"
+            },
+            {
+              "id": "GHSA-9pfw-68pj-348w",
+              "title": "node-tar: PAX record key with leading whitespace is honored by GNU tar but ignored by node-tar, causing an entry-name differential",
+              "url": "https://github.com/advisories/GHSA-9pfw-68pj-348w",
+              "severity": "low"
+            },
+            {
+              "id": "GHSA-2h56-6pjq-xv8m",
+              "title": "node-tar: A header with a checksum of 8 digits fails, so the parser reads the body of the entry as headers and shows entries that other tar programs do not show",
+              "url": "https://github.com/advisories/GHSA-2h56-6pjq-xv8m",
+              "severity": "low"
+            },
+            {
+              "id": "GHSA-5vw7-xqq4-x9hg",
+              "title": "node-tar: Quadratic splitPrefix() on header re-encode (delete / create @archive) enables O(N^2) CPU-amplification DoS from untrusted archive bytes",
+              "url": "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-5mp5-f8vr-fwgg",
+              "title": "node-tar: Oversized PAX header is silently ignored, causing a parser differential that hides archive entries from other tar implementations",
+              "url": "https://github.com/advisories/GHSA-5mp5-f8vr-fwgg",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-qm2x-gh7j-rqqf",
+              "title": "node-tar: After a header the parser refuses, its body is read as headers and its PAX fields go to the next entry",
+              "url": "https://github.com/advisories/GHSA-qm2x-gh7j-rqqf",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-8282-h5g3-523j",
+              "title": "node-tar ignores the ustar path prefix when the version field isn't '00', unlike GNU tar and Python",
+              "url": "https://github.com/advisories/GHSA-8282-h5g3-523j",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-844h-fxvq-x544",
+              "title": "node-tar prefers a PAX path over a preceding GNU long name, unlike Python tarfile",
+              "url": "https://github.com/advisories/GHSA-844h-fxvq-x544",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-p4w4-63wp-74wq",
+              "title": "node-tar: Trailing-slash regular-file header coerced to Directory discards native size, smuggling body bytes as extra entries past GNU tar",
+              "url": "https://github.com/advisories/GHSA-p4w4-63wp-74wq",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-fv35-hr65-fh5c",
+              "title": "node-tar: Archive paths of repeated `c:` roots cost quadratic CPU on extraction",
+              "url": "https://github.com/advisories/GHSA-fv35-hr65-fh5c",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-q375-c72j-q2hj",
+              "title": "node-tar: Windows Drive Root Bypasses preservePaths False in PackBase.#finish() via Post-Strip winchars.decode()",
+              "url": "https://github.com/advisories/GHSA-q375-c72j-q2hj",
+              "severity": "low"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "undici",
+          "severity": "high",
+          "direct": false,
+          "range": "4.0.0 - 6.29.0 || 7.0.0 - 7.30.0",
+          "advisories": [
+            {
+              "id": "GHSA-4qv8-2p9j-2685",
+              "title": "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+              "url": "https://github.com/advisories/GHSA-4qv8-2p9j-2685",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-f72v-6w45-q472",
+              "title": "undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens",
+              "url": "https://github.com/advisories/GHSA-f72v-6w45-q472",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-xjj6-f33q-929c",
+              "title": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings",
+              "url": "https://github.com/advisories/GHSA-xjj6-f33q-929c",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-4w7w-5xrc-9h26",
+              "title": "undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects",
+              "url": "https://github.com/advisories/GHSA-4w7w-5xrc-9h26",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-2m5v-pch6-74hx",
+              "title": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+              "url": "https://github.com/advisories/GHSA-2m5v-pch6-74hx",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-qrxm-fqhp-jwvm",
+              "title": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+              "url": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm",
+              "severity": "high"
+            },
+            {
+              "id": "GHSA-9fm3-97px-rjf6",
+              "title": "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+              "url": "https://github.com/advisories/GHSA-9fm3-97px-rjf6",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-55wc-3pg8-jfw6",
+              "title": "undici vulnerable to Denial of Service via unhandled exception in the decompress interceptor",
+              "url": "https://github.com/advisories/GHSA-55wc-3pg8-jfw6",
+              "severity": "moderate"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "zod",
+          "severity": "high",
+          "direct": true,
+          "range": "<4.6.6",
+          "advisories": [
+            {
+              "id": "GHSA-mrhx-c7xc-m3w5",
+              "title": "Zod can exhaust memory while validating oversized constrained collections",
+              "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+              "severity": "high"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "none"
+        },
+        {
+          "package": "@electron/universal",
+          "severity": "moderate",
+          "direct": false,
+          "range": "1.5.0 || 2.0.0 - 3.0.3",
+          "advisories": [],
+          "viaPackages": [
+            "minimatch"
+          ],
+          "fixAvailable": "electron-builder@25.1.0 (major)"
+        },
+        {
+          "package": "@hono/node-server",
+          "severity": "moderate",
+          "direct": false,
+          "range": "1.19.10 - 2.1.5",
+          "advisories": [
+            {
+              "id": "GHSA-rmxm-3fg6-px4f",
+              "title": "@hono/node-server: `serveStatic` decodes the request path a second time, leading to bypass of middleware on static paths",
+              "url": "https://github.com/advisories/GHSA-rmxm-3fg6-px4f",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-jpvv-r467-5p4w",
+              "title": "@hono/node-server: Backslash in the request path is parsed as a path separator, bypassing path-based access control at a reverse proxy",
+              "url": "https://github.com/advisories/GHSA-jpvv-r467-5p4w",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-qv5m-9pm6-hqp3",
+              "title": "@hono/node-server: Unhandled `ECONNRESET` on the socket during an asynchronous WebSocket upgrade crashes the process",
+              "url": "https://github.com/advisories/GHSA-qv5m-9pm6-hqp3",
+              "severity": "moderate"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "@vitest/mocker",
+          "severity": "moderate",
+          "direct": false,
+          "range": "<=4.1.11",
+          "advisories": [
+            {
+              "id": "GHSA-qxg6-89mg-rqv8",
+              "title": "Vitest: Code injection via unauthenticated manual mock registration",
+              "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-xp26-3454-mjgp",
+              "title": "Vitest: Windows backslash traversal bypasses the @vitest/mocker redirect allowlist fix",
+              "url": "https://github.com/advisories/GHSA-xp26-3454-mjgp",
+              "severity": "moderate"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "app-builder-lib",
+          "severity": "moderate",
+          "direct": false,
+          "range": "24.13.4-alpha.0 - 27.0.0-alpha.17",
+          "advisories": [],
+          "viaPackages": [
+            "@electron/universal",
+            "minimatch",
+            "semver"
+          ],
+          "fixAvailable": "electron-builder@25.1.0 (major)"
+        },
+        {
+          "package": "dmg-builder",
+          "severity": "moderate",
+          "direct": false,
+          "range": "24.13.4-alpha.0 - 25.0.6 || 25.1.2 - 27.0.0-alpha.15",
+          "advisories": [],
+          "viaPackages": [
+            "app-builder-lib"
+          ],
+          "fixAvailable": "electron-builder@25.1.0 (major)"
+        },
+        {
+          "package": "electron-builder",
+          "severity": "moderate",
+          "direct": true,
+          "range": "19.25.0 || 24.13.4-alpha.0 - 25.0.6 || 25.1.2 - 27.0.0-alpha.15",
+          "advisories": [],
+          "viaPackages": [
+            "app-builder-lib",
+            "dmg-builder"
+          ],
+          "fixAvailable": "electron-builder@25.1.0 (major)"
+        },
+        {
+          "package": "electron-updater",
+          "severity": "moderate",
+          "direct": true,
+          "range": "6.7.0 - 7.0.0-alpha.16",
+          "advisories": [],
+          "viaPackages": [
+            "semver"
+          ],
+          "fixAvailable": "electron-updater@6.6.8 (major)"
+        },
+        {
+          "package": "fast-uri",
+          "severity": "moderate",
+          "direct": false,
+          "range": "3.0.0 - 3.1.8",
+          "advisories": [
+            {
+              "id": "GHSA-w74x-v6f9-j3xg",
+              "title": "fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme decoding",
+              "url": "https://github.com/advisories/GHSA-w74x-v6f9-j3xg",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-xhq7-xmqj-769h",
+              "title": "fast-uri vulnerable to improper path equivalence in relative reference normalization",
+              "url": "https://github.com/advisories/GHSA-xhq7-xmqj-769h",
+              "severity": "low"
+            },
+            {
+              "id": "GHSA-wjr9-j795-jxcr",
+              "title": "fast-uri vulnerable to host confusion via unchecked WHATWG host canonicalization",
+              "url": "https://github.com/advisories/GHSA-wjr9-j795-jxcr",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-333x-w4r6-6crp",
+              "title": "fast-uri vulnerable to scheme injection via an unescaped first-segment colon in suffix references",
+              "url": "https://github.com/advisories/GHSA-333x-w4r6-6crp",
+              "severity": "low"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "hono",
+          "severity": "moderate",
+          "direct": false,
+          "range": "<=4.13.24",
+          "advisories": [
+            {
+              "id": "GHSA-5r4p-p66f-jhc7",
+              "title": "Hono: `serveStatic` decodes the request path a second time, leading to bypass of middleware on static paths",
+              "url": "https://github.com/advisories/GHSA-5r4p-p66f-jhc7",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-4m76-xfj5-7975",
+              "title": "Hono: `mount()` and `app.mount()` can forward a path that bypasses middleware scoped inside the mount prefix",
+              "url": "https://github.com/advisories/GHSA-4m76-xfj5-7975",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-h7mg-cq63-vhpq",
+              "title": "Hono: RegExpRouter skips wildcard middleware for some route sets and for paths with an encoded line terminator",
+              "url": "https://github.com/advisories/GHSA-h7mg-cq63-vhpq",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-46wx-v44x-9hh2",
+              "title": "Hono: `csrf()` does not check requests sent by hyperlink auditing (`text/ping`)",
+              "url": "https://github.com/advisories/GHSA-46wx-v44x-9hh2",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-4h7h-rv7c-7m2v",
+              "title": "Hono: `validator('form')` skips validation for `multipart/form-data` requests with extra parameters",
+              "url": "https://github.com/advisories/GHSA-4h7h-rv7c-7m2v",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-3gg2-335m-rxc6",
+              "title": "Hono: `css` helper does not escape a closing tag split between the template and an interpolated value, allowing HTML injection",
+              "url": "https://github.com/advisories/GHSA-3gg2-335m-rxc6",
+              "severity": "low"
+            },
+            {
+              "id": "GHSA-fchq-xxfc-3c5m",
+              "title": "Hono: AWS Lambda adapters put the `Host` header into the request URL without a check, leading to path confusion behind an Application Load Balancer",
+              "url": "https://github.com/advisories/GHSA-fchq-xxfc-3c5m",
+              "severity": "low"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "ip-address",
+          "severity": "moderate",
+          "direct": false,
+          "range": "<=10.7.3",
+          "advisories": [
+            {
+              "id": "GHSA-rxp7-6hxx-x8q5",
+              "title": "ip-address: Address6 matches a zone identifier in quadratic time ahead of its length limit, allowing a single long string to stall the process",
+              "url": "https://github.com/advisories/GHSA-rxp7-6hxx-x8q5",
+              "severity": "moderate"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "minimatch",
+          "severity": "moderate",
+          "direct": false,
+          "range": "7.0.0 - 11.0.7",
+          "advisories": [
+            {
+              "id": "GHSA-g3hv-75wg-m249",
+              "title": "minimatch has potential denial of service via globparts amplification",
+              "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+              "severity": "moderate"
+            },
+            {
+              "id": "GHSA-c859-jr93-m5j4",
+              "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+              "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+              "severity": "moderate"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "electron-builder@25.1.0 (major)"
+        },
+        {
+          "package": "qs",
+          "severity": "moderate",
+          "direct": false,
+          "range": "6.7.0 - 6.16.0",
+          "advisories": [
+            {
+              "id": "GHSA-6pq8-jhm2-2vcw",
+              "title": "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS)",
+              "url": "https://github.com/advisories/GHSA-6pq8-jhm2-2vcw",
+              "severity": "moderate"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "non-breaking update"
+        },
+        {
+          "package": "semver",
+          "severity": "moderate",
+          "direct": false,
+          "range": "<=5.7.2 || 6.0.0 - 6.3.1 || 7.0.0 - 7.8.5",
+          "advisories": [
+            {
+              "id": "GHSA-rfgr-cjwv-66j6",
+              "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing",
+              "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+              "severity": "moderate"
+            }
+          ],
+          "viaPackages": [],
+          "fixAvailable": "electron-updater@6.6.8 (major)"
+        },
+        {
+          "package": "vitest",
+          "severity": "moderate",
+          "direct": true,
+          "range": "2.1.0-beta.1 - 4.1.11",
+          "advisories": [],
+          "viaPackages": [
+            "@vitest/mocker"
+          ],
+          "fixAvailable": "non-breaking update"
+        }
+      ]
+    },
+    {
+      "name": "drift",
+      "status": "clean",
+      "baselineRecordedAt": "2027-01-01",
+      "items": []
+    },
+    {
+      "name": "licences",
+      "status": "clean",
+      "detail": "[licences] OK: no GPL, AGPL, LGPL, non-commercial or unknown-licence code ships"
+    },
+    {
+      "name": "secrets",
+      "status": "clean",
+      "newHits": [],
+      "reviewedFalsePositives": 10,
+      "staleReviewed": []
+    },
+    {
+      "name": "updates",
+      "status": "clean",
+      "generatedFeedChecked": false,
+      "items": []
+    }
+  ]
+}
