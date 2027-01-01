@@ -24,7 +24,7 @@ import type { BrowserWindow } from 'electron'
 import { isModelConfigured, isBuildyVoice, resolveWakeWordSet } from '../renderer/src/types'
 import { IPC, CHOOSE_MODEL_MESSAGE, CAPTURE_NOTICE_REQUIRED_MESSAGE, MAC_PERMISSION_MESSAGES, MAC_BLANK_CAPTURE_MESSAGE } from '../renderer/src/types'
 import type { AppSettings, NonSecretSettings, GuidancePayload, WatchStartResult, AnalyzeNowResult } from '../renderer/src/types'
-import { showGuidanceWindow, hideGuidanceWindow, resizeGuidanceWindow, showLastGuidance, getGuidanceWebContentsId, setGuidanceFocusable, clearGuidanceCache } from './guidance-window'
+import { showGuidanceWindow, hideGuidanceWindow, resizeGuidanceWindow, showLastGuidance, getGuidanceWebContentsId, setGuidanceFocusable, clearGuidanceCache, setSpeechProgressRobot } from './guidance-window'
 import {
   handleVoiceEnded, handleVoiceError, stopVoice, setVoiceMuted, resetVoiceDedup, setVoiceFallbackNotice, getVoiceFallback, resetVoiceHealth,
   setVoicePreparingNotice, playVoiceSample, buildyVoiceChanged,
@@ -72,6 +72,7 @@ export function registerIpcHandlers(
   getCompanionWindow: () => BrowserWindow | null,
   quitApp: () => void
 ): void {
+  setSpeechProgressRobot(getCompanionWindow)
 
   const mainWcId = (): number => getMainWindow().webContents.id
 

@@ -7,6 +7,8 @@ import { StopGeneration, transcribeAndAsk } from './voice-question'
 import { WakeListener, shouldListenForWakeWord, type ListenIndicator } from './wake-listener'
 import { openMicrophone, micButtonState, micErrorMessage, type ListenModel, type OpenedMic } from './voice-mic'
 import type { VoiceCommand } from './wake-phrase'
+import { ConversationListener, shouldKeepMicOn, STAY_ON_NEEDS_LOCAL_MESSAGE, type ConversationState } from './conversation-listener'
+import { routeSpokenTask, questionForTask, goalSavedReply, ASK_FOR_GOAL_REPLY } from './spoken-task'
 import { useCompanionStore } from '../store/useCompanionStore'
 import { Mascot } from '../components/Mascot'
 import { deriveMascotSignals, type MascotAlignment } from './mascot-signals'
@@ -23,6 +25,9 @@ import { isModelConfigured, CAPTURE_NOTICE_MESSAGE, WAKE_WORD_AVAILABLE, WAKE_WO
 import type { CompanionState, MicState } from '../store/useCompanionStore'
 
 interface WindowItem { id: string; name: string; thumbnailBase64: string }
+
+/** Silence after a spoken sentence before Buildy counts as done talking. */
+const BUILDY_GAP_MS = 1500
 
 export function CompanionApp(): React.ReactElement {
   const {
@@ -69,6 +74,10 @@ export function CompanionApp(): React.ReactElement {
   const [listenIndicator, setListenIndicator] = useState<ListenIndicator>('off')
   const [listenMessage, setListenMessage] = useState<string | null>(null)
   const [robotVisible, setRobotVisible] = useState(document.visibilityState !== 'hidden')
+  // Stay-on mic (0.1.1): a continuous conversation, off by default, never remembered across launches.
+  const [stayOn, setStayOn] = useState(false)
+  const [stayOnState, setStayOnState] = useState<ConversationState>('off')
+  const [stayOnMessage, setStayOnMessage] = useState<string | null>(null)
 
   // ─── Robot animation signals ────────────────────────────────────────
   // Alignment glow, one-off reactions, "!" badge and the drag direction.
@@ -379,6 +388,75 @@ export function CompanionApp(): React.ReactElement {
     }
   }, [])
 
+  // ─── Stay-on mic ─────────────────────────────────────────────────────
+  // Listen → act → speak, hands-free, while the toggle is on. On-device
+  // listening only (audio stays on this computer). Speaking while Buildy talks
+  // stops Buildy's voice (interrupt). Never pastes and never presses Enter.
+  const handleSpokenTurn = useCallback(async (text: string) => {
+    const task = routeSpokenTask(text)
+    if (task.kind === 'none') return
+    if (task.kind === 'set-goal') {
+      if (!task.goalText) {
+        window.mybuildy.showGuidanceAnswer({ question: text, answer: ASK_FOR_GOAL_REPLY })
+        await window.mybuildy.askQuestion(ASK_FOR_GOAL_REPLY + ' Answer with exactly that question.')
+        return
+      }
+      // Same save as the Goal screen (GOAL_SET), keeping the goal's other answers.
+      const existing = await window.mybuildy.goal.get()
+      await window.mybuildy.goal.set({ ...(existing ?? {}), purpose: task.goalText })
+      const answer = goalSavedReply(task.goalText)
+      setLastAnswer({ question: text, answer })
+      window.mybuildy.showGuidanceAnswer({ question: text, answer })
+      // Spoken confirmation through the normal answer flow.
+      await window.mybuildy.askQuestion(`Say exactly this and nothing else: ${answer}`)
+      return
+    }
+    const question = questionForTask(task)
+    if (question) await window.mybuildy.askQuestion(question)
+  }, [])
+  const handleSpokenTurnRef = useRef(handleSpokenTurn)
+  handleSpokenTurnRef.current = handleSpokenTurn
+  // Buildy is talking while a sentence is playing (speech progress; null = stopped).
+  const buildyTalkingRef = useRef(false)
+  const stayOnStateRef = useRef<ConversationState>('off')
+  const conversationRef = useRef<ConversationListener | null>(null)
+  if (!conversationRef.current) {
+    conversationRef.current = new ConversationListener({
+      openMic: () => openMicrophone(),
+      transcribe: (samples) => window.mybuildy.transcribeLocally(samples),
+      onUtterance: (text) => handleSpokenTurnRef.current(text),
+      isBuildySpeaking: () => buildyTalkingRef.current,
+      interruptBuildy: () => window.mybuildy.voice.stop(),
+      onState: (state, message) => { stayOnStateRef.current = state; setStayOnState(state); setStayOnMessage(message ?? null) },
+      explainMicError: (error) => micErrorMessage(error, window.mybuildy.platform),
+    })
+  }
+  const keepMicOn = shouldKeepMicOn({
+    stayOn, watching: !!watchedWindowName, captureNoticeAccepted, robotVisible, listenModel,
+    micButtonRecording: micState === 'listening' && !stayOn, systemPaused,
+  })
+  useEffect(() => {
+    const listener = conversationRef.current
+    if (!listener) return
+    if (keepMicOn) void listener.start()
+    else listener.stop()
+  }, [keepMicOn])
+  useEffect(() => () => conversationRef.current?.stop(), [])
+  useEffect(() => {
+    // Between two sentences there is a short gap (the next one may still be
+    // made), so "stopped talking" is only believed after BUILDY_GAP_MS of silence.
+    let gapTimer: ReturnType<typeof setTimeout> | null = null
+    const off = window.mybuildy.onSpeechProgress((_e: unknown, chunkText: string | null) => {
+      if (gapTimer) { clearTimeout(gapTimer); gapTimer = null }
+      if (chunkText !== null) buildyTalkingRef.current = true
+      // The user is talking right now: a line that starts (an older answer
+      // arriving late) must not talk over them.
+      if (chunkText !== null && stayOnStateRef.current === 'hearing') window.mybuildy.voice.stop()
+      else gapTimer = setTimeout(() => { buildyTalkingRef.current = false; gapTimer = null }, BUILDY_GAP_MS)
+    })
+    return () => { off(); if (gapTimer) clearTimeout(gapTimer) }
+  }, [])
+
   const wakeRef = useRef<WakeListener | null>(null)
   if (!wakeRef.current) {
     wakeRef.current = new WakeListener({
@@ -488,6 +566,7 @@ export function CompanionApp(): React.ReactElement {
   function onShowLast(): void { setShowAlertBadge(false); window.mybuildy.showLastGuidance() }
 
   function onMicToggle(): void {
+    if (stayOn) { setStayOn(false); return } // stay-on mic is on: the mic button turns it off
     if (micState === 'listening') { stopRecording(); return }
     if (!micButton.canRecord) { setMicError(micButton.explain); return }
     if (micState !== 'idle') return // don't interrupt transcribing/answering
@@ -510,14 +589,22 @@ export function CompanionApp(): React.ReactElement {
     analysis: latestAnalysis,
   })
 
+  const stayOnLabel = !stayOn ? null
+    : stayOnState === 'error' ? stayOnMessage ?? 'Stay-on mic stopped.'
+    : !watchedWindowName ? 'Stay-on mic: waiting until I watch your coding agent'
+    : stayOnState === 'hearing' ? 'Hearing you...'
+    : stayOnState === 'working' ? 'thinking...'
+    : stayOnState === 'listening' ? 'Stay-on mic: listening (audio stays on this computer)'
+    : 'Stay-on mic: starting...'
   const micLabel = micState === 'listening' ? 'listening...'
     : micState === 'transcribing' ? 'transcribing...'
     : micState === 'answering' ? 'thinking...'
     : micError ? micError
+    : stayOnLabel ? stayOnLabel
     : !WAKE_WORD_AVAILABLE ? null
     : listenIndicator === 'heard' ? 'Yes? Ask your question...'
     : listenIndicator === 'error' && listenMessage ? listenMessage
-    : null
+    : stayOnLabel
 
   // What is going on, for the robot's animation (robot-animation.ts maps it).
   const analysing = analyzing || avatarState === 'thinking' || micState === 'transcribing' || micState === 'answering'
@@ -598,6 +685,22 @@ export function CompanionApp(): React.ReactElement {
         <div style={S.quitGap} />
         <Btn icon={quitIcon} onClick={() => setConfirmQuit(true)} active={false} title="Quit MyBuildy" />
       </div>
+
+      {/* Stay-on mic: talk without clicking. Off by default. */}
+      <button
+        type="button"
+        data-testid="stay-on-toggle"
+        aria-pressed={stayOn}
+        onClick={() => {
+          if (!stayOn && (listenModel === 'missing' || listenModel === 'failed')) { setMicError(STAY_ON_NEEDS_LOCAL_MESSAGE); return }
+          setStayOn(!stayOn)
+          setStayOnMessage(null)
+        }}
+        title={stayOn ? 'Turn off the stay-on mic' : 'Stay-on mic: keep talking, I listen and answer. Audio stays on this computer.'}
+        style={{ ...S.stayOnToggle, ...(stayOn ? S.stayOnToggleOn : {}) }}
+      >
+        {stayOn ? 'Stay-on mic: on' : 'Stay-on mic: off'}
+      </button>
 
       {/* Robot size, shown briefly while zooming (Ctrl/Cmd + scroll wheel) */}
       {sizeToast && <div style={S.sizeToast} role="status">{sizeToast}</div>}
@@ -850,6 +953,20 @@ const S = {
     ['--robot-icon' as string]: ICON_COLOR,
     ['--robot-icon-hover' as string]: ICON_HOVER_COLOR,
     ['--robot-icon-hover-bg' as string]: ICON_HOVER_BACKGROUND_CSS,
+  },
+  stayOnToggle: {
+    marginTop: 6,
+    padding: '3px 10px',
+    borderRadius: 12,
+    border: '1px solid rgba(255,255,255,0.25)',
+    background: BAR_BACKGROUND_CSS,
+    color: ICON_COLOR,
+    fontSize: 11,
+    cursor: 'pointer',
+  },
+  stayOnToggleOn: {
+    border: '1px solid #FF6B2B',
+    color: '#FF6B2B',
   },
   quitGap: {
     width: 6,

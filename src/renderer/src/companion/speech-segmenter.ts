@@ -26,9 +26,12 @@ export class SpeechSegmenter {
   private voicedFrames = 0
 
   private readonly onSegment: (samples: Float32Array) => void
+  /** Optional: called once when a stretch of speech starts (after 90 ms of speech). */
+  private readonly onSpeechStart?: () => void
 
-  constructor(onSegment: (samples: Float32Array) => void) {
+  constructor(onSegment: (samples: Float32Array) => void, onSpeechStart?: () => void) {
     this.onSegment = onSegment
+    this.onSpeechStart = onSpeechStart
   }
 
   /** Current background level (for tests). */
@@ -75,6 +78,7 @@ export class SpeechSegmenter {
         this.preroll = []
         this.quietRun = 0
         this.voicedFrames = this.loudRun
+        this.onSpeechStart?.()
       }
       return
     }

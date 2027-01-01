@@ -39,17 +39,21 @@ describe('microphone permission', () => {
     expect(mic.indexOf('getUserMedia(')).toBeGreaterThan(start)
   })
 
-  it('the robot opens it only from the mic button and the wake-word listener', () => {
+  it('the robot opens it only from the mic button, the wake-word listener and the stay-on mic', () => {
     const src = renderer('companion', 'CompanionApp.tsx')
     const calls = [...src.matchAll(/openMicrophone\(\)/g)].map((m) => m.index!)
-    expect(calls).toHaveLength(2)
+    expect(calls).toHaveLength(3)
     const rec = [src.indexOf('const startRecording'), src.indexOf('const discardRecording')]
     const wake = [src.indexOf('new WakeListener({'), src.indexOf('const runVoiceCommandRef')]
     const inside = (i: number, [a, b]: number[]): boolean => i > a && i < b
     expect(calls.filter((i) => inside(i, rec))).toHaveLength(1)
     expect(calls.filter((i) => inside(i, wake))).toHaveLength(1)
+    const stayOn = [src.indexOf('new ConversationListener({'), src.indexOf('const keepMicOn')]
+    expect(calls.filter((i) => inside(i, stayOn))).toHaveLength(1)
+    // The stay-on mic starts only through its gate (shouldKeepMicOn), which needs the toggle on.
+    expect(src).toMatch(/if \(keepMicOn\) void listener\.start\(\)/)
     // The listener is started only through the gate (shouldListenForWakeWord), never directly.
-    expect([...src.matchAll(/listener\.start\(\)/g)].length).toBe(1)
+    expect([...src.matchAll(/listener\.start\(\)/g)].length).toBe(2) // wake word + stay-on mic, each behind its gate
     expect(src).not.toMatch(/wakeRef\.current\??\.start\(/)
     expect(src).toMatch(/if \(shouldListen\) void listener\.start\(\)/)
   })
