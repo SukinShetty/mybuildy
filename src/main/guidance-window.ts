@@ -206,9 +206,17 @@ export function setGuidanceFocusable(focusable: boolean): void {
  * Tell the guidance window which sentence is currently being spoken (or null to
  * clear the indicator). Lets the panel highlight progress (Invariant 6).
  */
+let speechProgressRobot: (() => BrowserWindow | null) | null = null
+/** Also tell the robot window when Buildy starts and stops talking (null = stopped). */
+export function setSpeechProgressRobot(get: () => BrowserWindow | null): void {
+  speechProgressRobot = get
+}
+
 export function sendSpeechProgress(chunkText: string | null): void {
-  if (!guidanceRef || guidanceRef.isDestroyed()) return
-  guidanceRef.webContents.send(IPC.VOICE_SPEAK_PROGRESS, chunkText)
+  if (guidanceRef && !guidanceRef.isDestroyed()) guidanceRef.webContents.send(IPC.VOICE_SPEAK_PROGRESS, chunkText)
+  // The robot too: the stay-on mic needs to know when Buildy is talking (interrupt, echo).
+  const robot = speechProgressRobot?.()
+  if (robot && !robot.isDestroyed()) robot.webContents.send(IPC.VOICE_SPEAK_PROGRESS, chunkText)
 }
 
 /**
