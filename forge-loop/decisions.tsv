@@ -1,0 +1,9 @@
+date	id	decision	reason	decided_by
+2027-01-01	FL-001	System name is Forge Loop	Chosen by Sukin from the design options	Sukin
+2027-01-01	FL-002	Pilot is the nightly dependency, drift, licence, secret and update-feed check on SukinShetty/mybuildy	Approved build of the design	Sukin
+2027-01-01	FL-003	Loop output is draft PRs on factory/* branches only	Merge, tag, release, deploy and permission changes stay with Sukin	Sukin
+2027-01-01	FL-004	No GitHub Actions workflow added for the check	Avoid any workflow that could write to the repo or touch releases during launch	SFL Engineer
+2027-01-01	FL-005	Ten existing gitleaks hits recorded as reviewed false positives	Cache keys, model SHA-256 pins and a deliberately fake test key; any new hit is a finding	SFL Engineer, pending Sukin review
+2027-01-01	FL-006	Any advisory counts as a finding; severity and fix availability are reported	Keeps the exit code simple and deterministic	SFL Engineer
+2027-01-01	FL-007	System name is Forge Loop System	Renamed by Sukin; folder stays forge-loop/	Sukin
+2027-01-01	FL-008	Add swarm support: coordinator assigns non-overlapping slices; read-only swarm in parallel; one builder per file area on its own branch; fresh-context verifiers; team size scaled to task within a budget cap	Requested by Sukin; pilot scope otherwise unchanged	Sukin
