@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, chmodSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 // @ts-expect-error — plain .mjs helper without type declarations
 import * as lib from '../forge-loop/check-lib.mjs'
@@ -101,58 +102,153 @@ describe('forge-loop check-lib', () => {
 })
 
 describe('forge-loop check.mjs end to end (offline)', () => {
+  const watched = ['.github/workflows/ci.yml', '.github/workflows/release.yml', 'electron.vite.config.ts', 'package.json', 'package-lock.json', 'scripts/check-licences.mjs']
+
+  function put(dir: string, p: string, content: string) {
+    mkdirSync(dirname(join(dir, p)), { recursive: true })
+    writeFileSync(join(dir, p), content)
+  }
+
   function fixture() {
-    const dir = mkdtempSync(join(tmpdir(), 'forge-loop-'))
-    for (const p of ['forge-loop', '.github/workflows', 'scripts', 'src/main/ai']) mkdirSync(join(dir, p), { recursive: true })
-    for (const p of ['forge-loop/check.mjs', 'forge-loop/check-lib.mjs', 'forge-loop/baseline.json', 'forge-loop/gitleaks-reviewed.json',
-      '.github/workflows/ci.yml', '.github/workflows/release.yml', '.github/workflows/mac-signed-build.yml',
-      'scripts/check-licences.mjs', 'scripts/licence-check-lib.mjs', 'electron.vite.config.ts', 'package.json', 'package-lock.json']) {
+    const base = mkdtempSync(join(tmpdir(), 'forge-loop-'))
+    const dir = join(base, 'repo')
+    mkdirSync(dir)
+    for (const p of ['forge-loop/check.mjs', 'forge-loop/check-lib.mjs', 'scripts/check-licences.mjs', 'scripts/licence-check-lib.mjs']) {
+      mkdirSync(dirname(join(dir, p)), { recursive: true })
       cpSync(join(root, p), join(dir, p))
     }
+    put(dir, '.gitignore', 'out/\ndist/\nnode_modules/\nforge-loop/out/\n')
+    put(dir, '.github/workflows/ci.yml', "name: CI\n\non:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs: {}\n")
+    put(dir, '.github/workflows/release.yml', "name: Release\n\non:\n  push:\n    tags:\n      - 'v*'\n\npermissions:\n  contents: write\n\njobs: {}\n")
+    put(dir, 'electron.vite.config.ts', "const aliases = {\n  phonemizer: resolve(__dirname, 'src/main/phonemizer-stub.ts'),\n  sharp: resolve(__dirname, 'src/main/sharp-stub.ts'),\n}\n")
+    put(dir, 'package.json', JSON.stringify({
+      name: 'fixture',
+      version: '0.0.0',
+      dependencies: { 'electron-updater': '1.0.0' },
+      build: { publish: [{ provider: 'github', owner: 'SukinShetty', repo: 'mybuildy' }] },
+    }, null, 2) + '\n')
+    put(dir, 'package-lock.json', JSON.stringify({
+      name: 'fixture',
+      lockfileVersion: 3,
+      packages: {
+        '': { name: 'fixture', version: '0.0.0', dependencies: { 'electron-updater': '1.0.0' } },
+        'node_modules/electron-updater': { version: '1.0.0', license: 'MIT' },
+      },
+    }, null, 2) + '\n')
+    put(dir, 'THIRD_PARTY_NOTICES.md', '### electron-updater@1.0.0 — MIT\n')
+    const files = Object.fromEntries(watched.map((p) => [p, createHash('sha256').update(readFileSync(join(dir, p), 'utf8')).digest('hex')]))
+    put(dir, 'forge-loop/baseline.json', JSON.stringify({ recordedAt: '2027-01-01', files }, null, 2) + '\n')
+    put(dir, 'forge-loop/gitleaks-reviewed.json', JSON.stringify({ reviewed: [] }) + '\n')
+    const init = spawnSync('git', ['init', '-q'], { cwd: dir, encoding: 'utf8' })
+    if (init.status !== 0) throw new Error('git init failed: ' + init.stderr)
+    const add = spawnSync('git', ['add', '.'], { cwd: dir, encoding: 'utf8' })
+    if (add.status !== 0) throw new Error('git add failed: ' + add.stderr)
     return dir
   }
+
+  const cleanup = (dir: string) => rmSync(dirname(dir), { recursive: true, force: true })
   const runCheck = (dir: string, env: Record<string, string> = {}) =>
     spawnSync(process.execPath, ['forge-loop/check.mjs', '--skip-audit'], { cwd: dir, encoding: 'utf8', env: { ...process.env, ...env } })
+  const reportOf = (dir: string) => JSON.parse(readFileSync(join(dir, 'forge-loop/out/report.json'), 'utf8'))
+  const checkOf = (dir: string, name: string) => reportOf(dir).checks.find((c: { name: string }) => c.name === name)
+
+  function fakeGitleaks(dir: string, output?: object[]) {
+    const fake = join(dirname(dir), 'fake-gitleaks')
+    // With no fixed output, scan whatever directory the check passes to it and
+    // report files containing the fixture marker.
+    const script = [
+      '#!' + process.execPath,
+      "const fs = require('fs'), path = require('path');",
+      'const args = process.argv.slice(2);',
+      'const fixed = ' + JSON.stringify(output ?? null) + ';',
+      'const target = path.resolve(args[1]);',
+      'const hits = fixed || [];',
+      'function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.isFile()) { const lines = fs.readFileSync(p, "utf8").split("\\n"); const i = lines.findIndex((l) => l.includes("FIXTURE_" + "LEAK")); if (i >= 0) { const f = path.relative(target, p).split(path.sep).join("/"); hits.push({ Fingerprint: f + ":generic-api-key:" + (i + 1), RuleID: "generic-api-key", File: f, StartLine: i + 1 }); } } } }',
+      'if (!fixed) walk(target);',
+      "fs.writeFileSync(args[args.indexOf('-r') + 1], JSON.stringify(hits));",
+      'process.exit(hits.length ? 1 : 0);',
+    ].join('\n')
+    writeFileSync(fake, script + '\n')
+    chmodSync(fake, 0o755)
+    return fake
+  }
 
   it('exits 2 when gitleaks is missing, and never reports secrets as clean', () => {
     const dir = fixture()
     try {
-      const r = runCheck(dir, { GITLEAKS_BIN: join(dir, 'no-such-gitleaks'), PATH: dir })
+      const r = runCheck(dir, { GITLEAKS_BIN: join(dir, 'no-such-gitleaks') })
       expect(r.status).toBe(2)
-      const report = JSON.parse(readFileSync(join(dir, 'forge-loop/out/report.json'), 'utf8'))
+      const report = reportOf(dir)
       expect(report.status).toBe('error')
-      expect(report.checks.find((c: { name: string }) => c.name === 'secrets').status).toBe('error')
-      expect(report.checks.find((c: { name: string }) => c.name === 'advisories').status).toBe('skipped')
-    } finally { rmSync(dir, { recursive: true, force: true }) }
+      expect(checkOf(dir, 'secrets').status).toBe('error')
+      expect(checkOf(dir, 'advisories').status).toBe('skipped')
+    } finally { cleanup(dir) }
   })
 
-  it('reports drift and exits 1 when a watched file changes (fake gitleaks returns no hits)', () => {
+  it('is clean and exits 0 when the fixture files match the fixture baseline', () => {
     const dir = fixture()
     try {
-      const fake = join(dir, 'fake-gitleaks')
-      writeFileSync(fake, '#!/bin/sh\nfor a in "$@"; do if [ "$prev" = "-r" ]; then echo "[]" > "$a"; fi; prev="$a"; done\nexit 0\n')
-      chmodSync(fake, 0o755)
-      writeFileSync(join(dir, 'package.json'), readFileSync(join(dir, 'package.json'), 'utf8') + '\n')
-      const r = runCheck(dir, { GITLEAKS_BIN: fake })
+      const r = runCheck(dir, { GITLEAKS_BIN: fakeGitleaks(dir) })
+      expect(r.stderr).toBe('')
+      expect(checkOf(dir, 'drift')).toMatchObject({ status: 'clean', items: [] })
+      expect(reportOf(dir).status).toBe('clean')
+      expect(r.status).toBe(0)
+    } finally { cleanup(dir) }
+  })
+
+  it.each(['package-lock.json', 'package.json'])('reports drift and exits 1 when fixture %s changes', (file) => {
+    const dir = fixture()
+    try {
+      put(dir, file, readFileSync(join(dir, file), 'utf8') + '\n')
+      const r = runCheck(dir, { GITLEAKS_BIN: fakeGitleaks(dir) })
       expect(r.status).toBe(1)
-      const report = JSON.parse(readFileSync(join(dir, 'forge-loop/out/report.json'), 'utf8'))
-      const drift = report.checks.find((c: { name: string }) => c.name === 'drift')
+      const drift = checkOf(dir, 'drift')
       expect(drift.status).toBe('findings')
-      expect(drift.items).toEqual([expect.objectContaining({ path: 'package.json', kind: 'changed' })])
+      expect(drift.items).toEqual([expect.objectContaining({ path: file, kind: 'changed' })])
       expect(readFileSync(join(dir, 'forge-loop/out/report.md'), 'utf8')).toContain('# Forge Loop System check: findings')
-    } finally { rmSync(dir, { recursive: true, force: true }) }
+    } finally { cleanup(dir) }
   })
 
   it('reports a new gitleaks hit and exits 1', () => {
     const dir = fixture()
     try {
-      const fake = join(dir, 'fake-gitleaks')
-      writeFileSync(fake, '#!/bin/sh\nfor a in "$@"; do if [ "$prev" = "-r" ]; then echo \'[{"Fingerprint":"src/new.ts:generic-api-key:4","RuleID":"generic-api-key","File":"src/new.ts","StartLine":4}]\' > "$a"; fi; prev="$a"; done\nexit 1\n')
-      chmodSync(fake, 0o755)
+      const fake = fakeGitleaks(dir, [{ Fingerprint: 'src/new.ts:generic-api-key:4', RuleID: 'generic-api-key', File: 'src/new.ts', StartLine: 4 }])
       const r = runCheck(dir, { GITLEAKS_BIN: fake })
       expect(r.status).toBe(1)
-      const report = JSON.parse(readFileSync(join(dir, 'forge-loop/out/report.json'), 'utf8'))
-      expect(report.checks.find((c: { name: string }) => c.name === 'secrets').newHits).toHaveLength(1)
-    } finally { rmSync(dir, { recursive: true, force: true }) }
+      expect(checkOf(dir, 'secrets').newHits).toHaveLength(1)
+    } finally { cleanup(dir) }
+  })
+
+  it('skips git-ignored build output but still finds secrets in tracked and new source files', () => {
+    const dir = fixture()
+    try {
+      const marker = 'FIXTURE_' + 'LEAK\n'
+      for (const p of ['out/main/app-index.js', 'dist/app.js', 'node_modules/pkg/index.js']) put(dir, p, marker)
+      const fake = fakeGitleaks(dir)
+      const clean = runCheck(dir, { GITLEAKS_BIN: fake })
+      expect(checkOf(dir, 'secrets')).toMatchObject({ status: 'clean', newHits: [] })
+      expect(clean.status).toBe(0)
+
+      // A second run must not report anything from the previous run's output either.
+      put(dir, 'forge-loop/out/leftover.txt', marker)
+      put(dir, 'THIRD_PARTY_NOTICES.md', readFileSync(join(dir, 'THIRD_PARTY_NOTICES.md'), 'utf8') + marker)
+      put(dir, 'src/new-untracked.ts', marker)
+      const found = runCheck(dir, { GITLEAKS_BIN: fake })
+      expect(found.status).toBe(1)
+      expect(checkOf(dir, 'secrets').newHits.map((h: { fingerprint: string }) => h.fingerprint).sort()).toEqual([
+        'THIRD_PARTY_NOTICES.md:generic-api-key:2',
+        'src/new-untracked.ts:generic-api-key:1',
+      ])
+    } finally { cleanup(dir) }
+  })
+
+  it('reports a secrets error when git cannot list the files', () => {
+    const dir = fixture()
+    try {
+      rmSync(join(dir, '.git'), { recursive: true, force: true })
+      const r = runCheck(dir, { GITLEAKS_BIN: fakeGitleaks(dir), GIT_CEILING_DIRECTORIES: dirname(dir) })
+      expect(r.status).toBe(2)
+      expect(checkOf(dir, 'secrets').status).toBe('error')
+    } finally { cleanup(dir) }
   })
 })

@@ -8,14 +8,15 @@
 //   drift        SHA-256 of CI, release and packaging files vs forge-loop/baseline.json,
 //                plus rules: release.yml runs only on v* tags; other workflows get no contents: write
 //   licences     scripts/check-licences.mjs (the same check CI runs)
-//   secrets      gitleaks on the working tree; reviewed false positives live in forge-loop/gitleaks-reviewed.json
+//   secrets      gitleaks on tracked files and untracked files git does not ignore; reviewed false positives live in forge-loop/gitleaks-reviewed.json
 //   updates      electron-updater publish config, and the generated feed files when dist/ exists
 //
 // Writes <out>/report.json and <out>/report.md.
 // Exit code: 0 clean, 1 findings, 2 a check could not run.
 
-import { existsSync, rmSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { existsSync, rmSync, mkdirSync, mkdtempSync, copyFileSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import {
   checkUpdaterConfig, checkUpdateFeedFiles, checkWorkflowRules, classifySecretHits,
@@ -83,6 +84,31 @@ function findGitleaks() {
   return probe.status === 0 ? 'gitleaks' : null
 }
 
+function scanSecrets(bin, reportPath) {
+  const listed = run('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
+  if (listed.status !== 0) return { error: 'could not list files with git ls-files' }
+  const snapshot = mkdtempSync(join(tmpdir(), 'forge-loop-scan-'))
+  try {
+    for (const file of new Set(listed.stdout.split('\0').filter(Boolean))) {
+      const src = join(root, file)
+      let st
+      try { st = lstatSync(src) } catch (e) {
+        if (e.code === 'ENOENT' || e.code === 'ENOTDIR') continue // deleted from the working tree
+        throw e
+      }
+      if (!st.isFile()) continue // skip symlinks and submodules, as a default gitleaks scan does
+      const dest = join(snapshot, file)
+      mkdirSync(dirname(dest), { recursive: true })
+      copyFileSync(src, dest)
+    }
+    return { result: run(bin, ['dir', '.', '--no-banner', '--redact', '-f', 'json', '-r', reportPath], { cwd: snapshot }) }
+  } catch (e) {
+    return { error: `could not prepare secret scan: ${String(e.message ?? e)}` }
+  } finally {
+    rmSync(snapshot, { recursive: true, force: true })
+  }
+}
+
 function checkSecrets() {
   if (skipSecrets) return { name: 'secrets', status: 'skipped', detail: '--skip-secrets' }
   const bin = findGitleaks()
@@ -90,7 +116,9 @@ function checkSecrets() {
   mkdirSync(outDir, { recursive: true })
   const reportPath = join(outDir, 'gitleaks.json')
   rmSync(reportPath, { force: true })
-  const r = run(bin, ['dir', '.', '--no-banner', '--redact', '-f', 'json', '-r', reportPath])
+  const scan = scanSecrets(bin, reportPath)
+  if (scan.error) return { name: 'secrets', status: 'error', detail: scan.error }
+  const r = scan.result
   if (r.status !== 0 && r.status !== 1) return { name: 'secrets', status: 'error', detail: `gitleaks exited ${r.status}` }
   let hits = []
   try { hits = JSON.parse(readFileSync(reportPath, 'utf8')) } catch { return { name: 'secrets', status: 'error', detail: 'gitleaks report unreadable' } }
